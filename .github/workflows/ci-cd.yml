@@ -1,7 +1,7 @@
 name: CI/CD
 
 # Deploy is handled out-of-band by a host-side cron watcher on the VPS:
-# /home/rogerclaude/aura-deploy-watch.sh polls .deployed-sha vs HEAD every
+# /home/rogerclaude/rogerclaude/ops/aura-deploy-watch.sh polls .deployed-sha vs HEAD every
 # minute and runs scripts/deploy.sh when they diverge. CI's only job is
 # to gate bad code from reaching main.
 

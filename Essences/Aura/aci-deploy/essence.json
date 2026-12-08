@@ -12,7 +12,7 @@
       "executorType": "powershell",
       "scriptPath": "scripts/stage-scripts.ps1",
       "parameters": {
-        "repoRoot": "/home/rogerclaude/aura-platform"
+        "repoRoot": "/home/rogerclaude/cloudaura/aura-platform"
       },
       "dependsOn": []
     },
@@ -34,7 +34,7 @@
       "parameters": {
         "acrName": "cloudauraregistry",
         "imageTag": "latest",
-        "repoRoot": "/home/rogerclaude/aura-platform"
+        "repoRoot": "/home/rogerclaude/cloudaura/aura-platform"
       },
       "dependsOn": ["ValidatePrerequisites"]
     },
