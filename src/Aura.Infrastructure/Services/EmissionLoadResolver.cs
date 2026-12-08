@@ -120,7 +120,7 @@ public class EmissionLoadResolver : IEmissionLoadResolver
         }
 
         // Fallback: check common deployment paths
-        var candidates = new[] { "/app", "/home/rogerclaude/aura-platform" };
+        var candidates = new[] { "/app", "/home/rogerclaude/cloudaura/aura-platform" };
         foreach (var candidate in candidates)
         {
             if (Directory.Exists(Path.Combine(candidate, "EmissionLoad")))

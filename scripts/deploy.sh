@@ -12,7 +12,7 @@
 # per deploy. Postgres and Redis are never touched.
 set -euo pipefail
 
-REPO_DIR="${HOME}/aura-platform"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # the checkout this script lives in
 LOG_FILE="${REPO_DIR}/deploy.log"
 DEPLOYED_SHA_FILE="${REPO_DIR}/.deployed-sha"
 SERVICES=(aura_api aura_worker)
