@@ -43,7 +43,8 @@ public sealed class GcpResourceReaper : IProviderResourceReaper
                     continue;
 
                 results.Add(new ReapableResource(
-                    CloudProvider.Gcp, "compute:instance", instance.Name, zoneName, InstanceRank, expiresAt));
+                    CloudProvider.Gcp, "compute:instance", instance.Name, zoneName, InstanceRank, expiresAt,
+                    instance.Labels.TryGetValue(ResourceTags.TenantIdKey, out var tenantId) ? tenantId : null));
             }
         }
         return results;

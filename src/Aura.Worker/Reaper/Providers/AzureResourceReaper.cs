@@ -32,7 +32,8 @@ public sealed class AzureResourceReaper : IProviderResourceReaper
             var type = resource.Data.ResourceType.ToString();
             results.Add(new ReapableResource(
                 CloudProvider.Azure, type, resource.Id.ToString(), resource.Data.Location.Name,
-                DeletionRank(type), expiresAt));
+                DeletionRank(type), expiresAt,
+                resource.Data.Tags.TryGetValue(ResourceTags.TenantIdKey, out var tenantId) ? tenantId : null));
         }
         return results;
     }

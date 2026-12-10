@@ -105,7 +105,7 @@ public sealed class ResourceReaperService : BackgroundService
             {
                 var tagged = await reaper.ListTaggedAsync(envVars, ct);
                 summary.Tagged += tagged.Count;
-                expired = ResourceReaperPlanner.SelectExpired(tagged, utcNow);
+                expired = ResourceReaperPlanner.SelectExpired(tagged, account.TenantId, utcNow);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

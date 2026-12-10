@@ -45,7 +45,8 @@ public sealed class AwsResourceReaper : IProviderResourceReaper
                     continue;
 
                 results.Add(new ReapableResource(
-                    CloudProvider.Aws, "ec2:instance", instance.InstanceId, region, InstanceRank, expiry.Value));
+                    CloudProvider.Aws, "ec2:instance", instance.InstanceId, region, InstanceRank, expiry.Value,
+                    instance.Tags.FirstOrDefault(t => t.Key == ResourceTags.TenantIdKey)?.Value));
             }
 
             nextToken = page.NextToken;

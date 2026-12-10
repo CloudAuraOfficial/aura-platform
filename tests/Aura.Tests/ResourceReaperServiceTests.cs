@@ -26,6 +26,7 @@ public class ResourceReaperServiceTests : IDisposable
     private readonly Mock<ICryptoService> _crypto = new();
     private readonly Mock<IProviderResourceReaper> _azure = new();
     private readonly Guid _accountId = Guid.NewGuid();
+    private readonly Guid _tenantId = Guid.NewGuid();
 
     public ResourceReaperServiceTests()
     {
@@ -48,7 +49,7 @@ public class ResourceReaperServiceTests : IDisposable
     {
         using var scope = _serviceProvider.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AuraDbContext>();
-        var tenantId = Guid.NewGuid();
+        var tenantId = _tenantId;
         db.Tenants.Add(new Tenant { Id = tenantId, Name = "T", Slug = $"t-{tenantId:N}" });
         db.CloudAccounts.Add(new CloudAccount
         {
@@ -68,8 +69,9 @@ public class ResourceReaperServiceTests : IDisposable
             reapers,
             _serviceProvider.GetRequiredService<ILogger<ResourceReaperService>>());
 
-    private static ReapableResource Vm(string id, string expiresAt, int rank = 10) =>
-        new(CloudProvider.Azure, "Microsoft.Compute/virtualMachines", id, "eastus", rank, expiresAt);
+    private ReapableResource Vm(string id, string expiresAt, int rank = 10, string? tenantTag = null) =>
+        new(CloudProvider.Azure, "Microsoft.Compute/virtualMachines", id, "eastus", rank, expiresAt,
+            tenantTag ?? _tenantId.ToString());
 
     [Fact]
     public async Task Disabled_ExecuteReturnsWithoutListingOrDeleting()
@@ -177,5 +179,26 @@ public class ResourceReaperServiceTests : IDisposable
         Assert.Equal(0, summary.Expired);
         Assert.Equal(0, summary.Deleted);
         _azure.Verify(r => r.DeleteAsync(It.IsAny<ReapableResource>(), It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task RealRun_ExpiredResourceOfAnotherTenant_IsNotDeleted()
+    {
+        _azure.Setup(r => r.ListTaggedAsync(It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                Vm("mine", PastExpiry),
+                Vm("foreign", PastExpiry, tenantTag: Guid.NewGuid().ToString()),
+            });
+        var deleted = new List<string>();
+        _azure.Setup(r => r.DeleteAsync(It.IsAny<ReapableResource>(), It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()))
+            .Callback<ReapableResource, Dictionary<string, string>, CancellationToken>((r, _, _) => deleted.Add(r.Id))
+            .Returns(Task.CompletedTask);
+        var service = Build(enabled: true, dryRun: false, _azure.Object);
+
+        var summary = await service.ReapOnceAsync(CancellationToken.None);
+
+        Assert.Equal(new[] { "mine" }, deleted);
+        Assert.Equal(1, summary.Expired);
     }
 }

@@ -9,7 +9,7 @@ namespace Aura.Worker.Operations.Common;
 ///
 /// Keys (lowercase, hyphenated: valid for Azure tags, AWS tags and GCP labels):
 ///   aura-run-id      run GUID, from AURA_RUN_ID (omitted when the worker did not set it)
-///   aura-tenant-id   tenant GUID, from AURA_TENANT_ID (omitted when absent)
+///   aura-tenant-id   tenant GUID, from AURA_TENANT_ID (omitted when absent; the reaper never deletes a resource without it)
 ///   aura-expires-at  UTC expiry, formatted as yyyyMMddHHmmss (digits only, valid for every provider)
 ///
 /// Expiry defaults to created + 2h. A layer may override it with the

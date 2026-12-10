@@ -9,14 +9,16 @@ namespace Aura.Worker.Reaper;
 public static class ResourceReaperPlanner
 {
     /// <summary>
-    /// Returns the expired resources, dependency-safe ordered. A resource is expired when its
-    /// aura-expires-at is valid UTC and at or before <paramref name="utcNow"/>. Missing or malformed
-    /// values are never selected, so an unreadable tag cannot cause a delete.
+    /// Returns the expired resources owned by <paramref name="tenantId"/>, dependency-safe ordered. A resource is
+    /// selected when its aura-tenant-id equals the tenant and its aura-expires-at is valid UTC at or before
+    /// <paramref name="utcNow"/>. Missing or malformed values are never selected, so an unreadable or foreign tag
+    /// cannot cause a delete (another tenant's, another Aura instance's, or a customer's own resource).
     /// </summary>
     public static IReadOnlyList<ReapableResource> SelectExpired(
-        IEnumerable<ReapableResource> candidates, DateTime utcNow)
+        IEnumerable<ReapableResource> candidates, Guid tenantId, DateTime utcNow)
     {
         return candidates
+            .Where(r => Guid.TryParse(r.TenantIdTag, out var owner) && owner == tenantId)
             .Where(r => ResourceTags.TryParseExpiry(r.ExpiresAtTag, out var expiresAt) && expiresAt <= utcNow)
             .DistinctBy(r => (r.Provider, r.Id))
             .OrderBy(r => r.DeletionRank)
