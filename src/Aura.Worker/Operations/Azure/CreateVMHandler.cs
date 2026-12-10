@@ -189,6 +189,8 @@ public class CreateVMHandler : IOperationHandler
                     {
                         Name = $"{vmName}-osdisk",
                         DiskSizeGB = osDiskSizeGB,
+                        // Azure defaults to Detach, which leaves a billing disk behind when the reaper deletes the VM.
+                        DeleteOption = DiskDeleteOptionType.Delete,
                         ManagedDisk = new VirtualMachineManagedDisk
                         {
                             StorageAccountType = StorageAccountType.StandardLrs,
