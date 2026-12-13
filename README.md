@@ -184,7 +184,7 @@ All configuration is via environment variables (`.env` file).
 | `RUN_STALE_THRESHOLD_SECONDS` | Stuck-run reaper timeout | No | `7200` |
 | `SCHEDULER_POLL_SECONDS` | Cron scheduler poll interval | No | `30` |
 | `REAPER_ENABLED` | Turn on the expiry reaper (#53). It deletes only resources tagged `aura-expires-at` (past) and `aura-tenant-id` matching the swept cloud account's tenant | No | `false` |
-| `REAPER_DRY_RUN` | When the reaper is enabled: log what would be deleted, delete nothing. Only `false` allows deletes | No | `true` |
+| `REAPER_DRY_RUN` | When the reaper is enabled: log what would be deleted, delete nothing. Only `false` allows deletes. Before setting `false`, smoke-test the reaper in a sandbox account for each cloud: Azure generic-resource delete is not yet verified, and resource groups are not reaped. The `aura_reaper_dry_run_would_delete` gauge shows what the last sweep would delete | No | `true` |
 | `REAPER_INTERVAL_SECONDS` | Reaper sweep interval (minimum 60) | No | `900` |
 | `CORS_ORIGINS` | Comma-separated allowed origins | No | any |
 | `ASPNETCORE_ENVIRONMENT` | Runtime environment | No | `Production` |
