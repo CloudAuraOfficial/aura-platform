@@ -22,6 +22,12 @@ public sealed class ResourceReaperService : BackgroundService
         "aura_reaper_resources_total", "Expired tagged resources by reaper outcome",
         new CounterConfiguration { LabelNames = new[] { "outcome" } });
 
+    // A gauge, not a counter: a dry run sees the same expired resources every sweep.
+    private static readonly Gauge DryRunWouldDelete = Metrics.CreateGauge(
+        "aura_reaper_dry_run_would_delete", "Expired resources the last sweep would have deleted (0 unless dry run)");
+
+    internal static double DryRunWouldDeleteValue => DryRunWouldDelete.Value;
+
     private readonly ReaperOptions _options;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IEnumerable<IProviderResourceReaper> _reapers;
@@ -130,7 +136,6 @@ public sealed class ResourceReaperService : BackgroundService
                 if (_options.DryRun)
                 {
                     summary.DryRunSkipped++;
-                    ReaperOutcomes.WithLabels("dry_run").Inc();
                     _logger.LogInformation(
                         "[dry-run] Would delete {Kind} {ResourceId} (expired {ExpiresAt}) in account {AccountId}",
                         resource.Kind, resource.Id, resource.ExpiresAtTag, account.Id);
@@ -156,6 +161,8 @@ public sealed class ResourceReaperService : BackgroundService
                 }
             }
         }
+
+        DryRunWouldDelete.Set(summary.DryRunSkipped);
 
         _logger.LogInformation(
             "Reaper sweep finished: accounts={Accounts} tagged={Tagged} expired={Expired} deleted={Deleted} failed={Failed} dryRunSkipped={DryRunSkipped}",

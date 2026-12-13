@@ -98,6 +98,7 @@ public class ResourceReaperServiceTests : IDisposable
         Assert.Equal(1, summary.Expired);
         Assert.Equal(1, summary.DryRunSkipped);
         Assert.Equal(0, summary.Deleted);
+        Assert.Equal(1, ResourceReaperService.DryRunWouldDeleteValue);
         _azure.Verify(r => r.DeleteAsync(It.IsAny<ReapableResource>(), It.IsAny<Dictionary<string, string>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
