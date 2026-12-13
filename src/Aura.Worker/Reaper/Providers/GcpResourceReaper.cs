@@ -58,6 +58,6 @@ public sealed class GcpResourceReaper : IProviderResourceReaper
         var project = GcpClientFactory.ResolveProjectId(envVars);
         var client = GcpClientFactory.CreateInstances(envVars);
         var op = await client.DeleteAsync(project, resource.Location, resource.Id, ct);
-        await op.PollUntilCompletedAsync();
+        await op.PollUntilCompletedAsync(callSettings: CallSettings.FromCancellationToken(ct));
     }
 }
