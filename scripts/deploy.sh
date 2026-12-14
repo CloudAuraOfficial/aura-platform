@@ -21,7 +21,8 @@ echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') Deploy started" | tee -a "$LOG_FILE"
 
 cd "$REPO_DIR"
 git pull origin main 2>&1 | tee -a "$LOG_FILE"
-docker compose build "${SERVICES[@]}" 2>&1 | tee -a "$LOG_FILE"
+# --pull: refresh base images so code-less rebuilds still pick up patched layers (#60)
+docker compose build --pull "${SERVICES[@]}" 2>&1 | tee -a "$LOG_FILE"
 
 # Tear down the app services explicitly. -fs = force (no prompt) + stop first.
 # Postgres + Redis stay up because they're not named here.
